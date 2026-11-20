@@ -1,93 +1,52 @@
-import { Response } from "express";
-import { ApiResponse } from "../types";
+import { Response }                     from 'express'
+import { ApiResponse, ValidationError } from '../types'
+import { HTTP_STATUS_CODES }            from '../constants/http-status-codes'
 
-/**
- * Envoie une réponse de succès
- * @param res - L'objet Response d'Express
- * @param message - Le message de succès
- * @param data - Les données à envoyer
- * @param statusCode - Le code de statut HTTP (défaut: 200)
- */
 export const sendSuccess = <T>(
-  res: Response,
-  message: string,
-  data?: T,
-  statusCode: number = 200
-): void => {
-  const response: ApiResponse<T> = {
-    success: true,
-    message,
-    data,
-  };
+response   : Response,
+message    : string,
+data      ?: T,
+statusCode : number = HTTP_STATUS_CODES.OK
+)          : void => {
+  const body: ApiResponse<T> = { success: true, message, data }
+  response.status(statusCode).json(body)
+}
 
-  res.status(statusCode).json(response);
-};
-
-/**
- * Envoie une réponse d'erreur
- * @param res - L'objet Response d'Express
- * @param message - Le message d'erreur
- * @param error - Le détail de l'erreur
- * @param statusCode - Le code de statut HTTP (défaut: 400)
- */
 export const sendError = (
-  res: Response,
-  message: string,
-  error?: string,
-  statusCode: number = 400
-): void => {
-  const response: ApiResponse = {
-    success: false,
-    message,
-    error,
-  };
+response   : Response,
+message    : string,
+error     ?: string,
+statusCode : number = HTTP_STATUS_CODES.BAD_REQUEST
+)          : void => {
+  const body: ApiResponse = { success: false, message, error }
+  response.status(statusCode).json(body)
+}
 
-  res.status(statusCode).json(response);
-};
-
-/**
- * Envoie une réponse de validation d'erreur
- * @param res - L'objet Response d'Express
- * @param message - Le message d'erreur
- * @param errors - Les erreurs de validation
- */
 export const sendValidationError = (
-  res: Response,
-  message: string,
-  errors: any[]
-): void => {
-  const response: ApiResponse = {
+response: Response,
+message : string,
+errors  : ValidationError[]
+)       : void => {
+  const body: ApiResponse = {
     success: false,
     message,
-    error: "Validation failed",
-    data: { errors },
-  };
+    error: 'Validation failed',
+    data : { errors }
+  }
+  response.status(HTTP_STATUS_CODES.BAD_REQUEST).json(body)
+}
 
-  res.status(400).json(response);
-};
-
-/**
- * Envoie une réponse d'erreur serveur interne
- * @param res - L'objet Response d'Express
- * @param message - Le message d'erreur
- * @param error - Le détail de l'erreur
- */
 export const sendServerError = (
-  res: Response,
-  message: string = "Erreur interne du serveur",
-  error?: string
-): void => {
-  sendError(res, message, error, 500);
-};
+  response: Response,
+  message = 'Erreur interne du serveur',
+error?: string
+)     : void => {
+  sendError(response, message, error, HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR)
+}
 
-/**
- * Envoie une réponse d'erreur d'authentification
- * @param res - L'objet Response d'Express
- * @param message - Le message d'erreur
- */
 export const sendAuthError = (
-  res: Response,
-  message: string = "Non autorisé"
+  response: Response,
+  message = 'Non autoris\u00e9'
 ): void => {
-  sendError(res, message, "Authentication failed", 401);
-};
+  sendError(response, message, 'Authentication failed', HTTP_STATUS_CODES.UNAUTHORIZED)
+}

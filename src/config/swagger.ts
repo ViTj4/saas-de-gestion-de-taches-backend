@@ -3,184 +3,184 @@ import swaggerJsdoc from "swagger-jsdoc";
 const options = {
   definition: {
     openapi: "3.0.0",
-    info: {
-      title: "API Gestionnaire de Projets",
-      version: "1.0.0",
+    info   : {
+      title      : "API Gestionnaire de Projets",
+      version    : "1.0.0",
       description:
         "API REST pour la gestion de projets, tâches et commentaires avec authentification JWT",
       contact: {
-        name: "Support API",
+        name : "Support API",
         email: "support@example.com",
       },
       license: {
         name: "MIT",
-        url: "https://opensource.org/licenses/MIT",
+        url : "https://opensource.org/licenses/MIT",
       },
     },
     servers: [
       {
-        url: "http://localhost:8000",
+        url        : "http://localhost:8000",
         description: "Serveur de développement",
       },
       {
-        url: "https://api.example.com",
+        url        : "https://api.example.com",
         description: "Serveur de production",
       },
     ],
     components: {
       securitySchemes: {
         bearerAuth: {
-          type: "http",
-          scheme: "bearer",
+          type        : "http",
+          scheme      : "bearer",
           bearerFormat: "JWT",
-          description: "Token JWT obtenu lors de la connexion",
+          description : "Token JWT obtenu lors de la connexion",
         },
       },
       schemas: {
         User: {
-          type: "object",
+          type      : "object",
           properties: {
             id: {
-              type: "string",
+              type       : "string",
               description: "ID unique de l'utilisateur",
             },
             email: {
-              type: "string",
-              format: "email",
+              type       : "string",
+              format     : "email",
               description: "Email de l'utilisateur",
             },
             name: {
-              type: "string",
+              type       : "string",
               description: "Nom de l'utilisateur",
             },
             createdAt: {
-              type: "string",
-              format: "date-time",
+              type       : "string",
+              format     : "date-time",
               description: "Date de création du compte",
             },
             updatedAt: {
-              type: "string",
-              format: "date-time",
+              type       : "string",
+              format     : "date-time",
               description: "Date de dernière modification",
             },
           },
           required: ["id", "email"],
         },
         Project: {
-          type: "object",
+          type      : "object",
           properties: {
             id: {
-              type: "string",
+              type       : "string",
               description: "ID unique du projet",
             },
             name: {
-              type: "string",
+              type       : "string",
               description: "Nom du projet",
             },
             description: {
-              type: "string",
+              type       : "string",
               description: "Description du projet",
             },
             ownerId: {
-              type: "string",
+              type       : "string",
               description: "ID du propriétaire du projet",
             },
             owner: {
               $ref: "#/components/schemas/User",
             },
             members: {
-              type: "array",
+              type : "array",
               items: {
                 $ref: "#/components/schemas/ProjectMember",
               },
             },
             createdAt: {
-              type: "string",
+              type  : "string",
               format: "date-time",
             },
             updatedAt: {
-              type: "string",
+              type  : "string",
               format: "date-time",
             },
           },
           required: ["id", "name", "ownerId"],
         },
         ProjectMember: {
-          type: "object",
+          type      : "object",
           properties: {
             id: {
               type: "string",
             },
             role: {
-              type: "string",
-              enum: ["OWNER", "ADMIN", "CONTRIBUTOR"],
+              type       : "string",
+              enum       : ["OWNER", "ADMIN", "CONTRIBUTOR"],
               description: "Rôle de l'utilisateur dans le projet",
             },
             user: {
               $ref: "#/components/schemas/User",
             },
             joinedAt: {
-              type: "string",
+              type  : "string",
               format: "date-time",
             },
           },
         },
         Task: {
-          type: "object",
+          type      : "object",
           properties: {
             id: {
-              type: "string",
+              type       : "string",
               description: "ID unique de la tâche",
             },
             title: {
-              type: "string",
+              type       : "string",
               description: "Titre de la tâche",
             },
             description: {
-              type: "string",
+              type       : "string",
               description: "Description de la tâche",
             },
             status: {
-              type: "string",
-              enum: ["TODO", "IN_PROGRESS", "DONE", "CANCELLED"],
+              type       : "string",
+              enum       : ["TODO", "IN_PROGRESS", "DONE", "CANCELLED"],
               description: "Statut de la tâche",
             },
             priority: {
-              type: "string",
-              enum: ["LOW", "MEDIUM", "HIGH", "URGENT"],
+              type       : "string",
+              enum       : ["LOW", "MEDIUM", "HIGH", "URGENT"],
               description: "Priorité de la tâche",
             },
             dueDate: {
-              type: "string",
-              format: "date-time",
+              type       : "string",
+              format     : "date-time",
               description: "Date d'échéance de la tâche",
             },
             projectId: {
-              type: "string",
+              type       : "string",
               description: "ID du projet associé",
             },
             creatorId: {
-              type: "string",
+              type       : "string",
               description: "ID du créateur de la tâche",
             },
             assignees: {
-              type: "array",
+              type : "array",
               items: {
                 $ref: "#/components/schemas/TaskAssignee",
               },
             },
             comments: {
-              type: "array",
+              type : "array",
               items: {
                 $ref: "#/components/schemas/Comment",
               },
             },
             createdAt: {
-              type: "string",
+              type  : "string",
               format: "date-time",
             },
             updatedAt: {
-              type: "string",
+              type  : "string",
               format: "date-time",
             },
           },
@@ -194,7 +194,7 @@ const options = {
           ],
         },
         TaskAssignee: {
-          type: "object",
+          type      : "object",
           properties: {
             id: {
               type: "string",
@@ -209,63 +209,63 @@ const options = {
               $ref: "#/components/schemas/User",
             },
             assignedAt: {
-              type: "string",
+              type  : "string",
               format: "date-time",
             },
           },
         },
         Comment: {
-          type: "object",
+          type      : "object",
           properties: {
             id: {
-              type: "string",
+              type       : "string",
               description: "ID unique du commentaire",
             },
             content: {
-              type: "string",
+              type       : "string",
               description: "Contenu du commentaire",
             },
             taskId: {
-              type: "string",
+              type       : "string",
               description: "ID de la tâche associée",
             },
             authorId: {
-              type: "string",
+              type       : "string",
               description: "ID de l'auteur du commentaire",
             },
             author: {
               $ref: "#/components/schemas/User",
             },
             createdAt: {
-              type: "string",
+              type  : "string",
               format: "date-time",
             },
             updatedAt: {
-              type: "string",
+              type  : "string",
               format: "date-time",
             },
           },
           required: ["id", "content", "taskId", "authorId"],
         },
         Error: {
-          type: "object",
+          type      : "object",
           properties: {
             success: {
-              type: "boolean",
+              type   : "boolean",
               example: false,
             },
             message: {
-              type: "string",
+              type       : "string",
               description: "Message d'erreur",
             },
             error: {
-              type: "string",
+              type       : "string",
               description: "Code d'erreur",
             },
             details: {
-              type: "array",
+              type : "array",
               items: {
-                type: "object",
+                type      : "object",
                 properties: {
                   field: {
                     type: "string",
@@ -279,18 +279,18 @@ const options = {
           },
         },
         Success: {
-          type: "object",
+          type      : "object",
           properties: {
             success: {
-              type: "boolean",
+              type   : "boolean",
               example: true,
             },
             message: {
-              type: "string",
+              type       : "string",
               description: "Message de succès",
             },
             data: {
-              type: "object",
+              type       : "object",
               description: "Données de la réponse",
             },
           },

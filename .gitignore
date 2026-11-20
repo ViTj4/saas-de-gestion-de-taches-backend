@@ -1,4 +1,8 @@
 node_modules
+
+# Fichiers JavaScript compiles
+/dist/
+/coverage/
 # Keep environment variables out of version control
 .env
 
