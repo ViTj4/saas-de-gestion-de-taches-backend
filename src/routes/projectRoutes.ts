@@ -1,127 +1,133 @@
-import { Router } from "express";
+import { Router } from 'express'
+import { observeProjectChange } from '../middleware/project-change-notifications'
 import {
-  createProject,
-  getProjects,
-  getProject,
-  updateProject,
-  deleteProject,
-  addContributor,
-  removeContributor,
-} from "../controllers/projectController";
-import { authenticateToken } from "../middleware/auth";
+  createProject, getProjects, getProject, updateProject, deleteProject,
+  addContributor, removeContributor
+} from '../controllers/projectController'
+import {
+  createTask, getTasks, getTask, updateTask, deleteTask
+} from '../controllers/taskController'
+import {
+  createComment, getComments, getComment, updateComment, deleteComment
+} from '../controllers/commentController'
+import { authenticateToken } from '../middleware/auth'
+import { validateRequest }   from '../middleware/validate-request'
+import {
+  createProjectSchema, updateProjectSchema, addContributorSchema
+} from '../validators/project-schemas'
+import { createTaskSchema, updateTaskSchema } from '../validators/task-schemas'
+import { commentSchema }                      from '../validators/comment-schemas'
+import {
+  projectParamsSchema, taskParamsSchema, commentParamsSchema, contributorParamsSchema
+} from '../validators/shared-schemas'
 
-const router = Router();
+const router = Router()
 
-/**
- * @route   POST /projects
- * @desc    Créer un nouveau projet
- * @access  Private (nécessite un token JWT valide)
- * @header  Authorization: Bearer <token>
- * @body    { name: string, description?: string, contributors?: string[] }
- */
-router.post("/", authenticateToken, createProject);
-
-/**
- * @route   GET /projects
- * @desc    Récupérer tous les projets de l'utilisateur connecté
- * @access  Private (nécessite un token JWT valide)
- * @header  Authorization: Bearer <token>
- */
-router.get("/", authenticateToken, getProjects);
-
-/**
- * @route   GET /projects/:id
- * @desc    Récupérer un projet spécifique
- * @access  Private (nécessite un token JWT valide et accès au projet)
- * @header  Authorization: Bearer <token>
- */
-router.get("/:id", authenticateToken, getProject);
-
-/**
- * @route   PUT /projects/:id
- * @desc    Mettre à jour un projet
- * @access  Private (nécessite un token JWT valide et droits d'admin)
- * @header  Authorization: Bearer <token>
- * @body    { name?: string, description?: string }
- */
-router.put("/:id", authenticateToken, updateProject);
-
-/**
- * @route   DELETE /projects/:id
- * @desc    Supprimer un projet
- * @access  Private (nécessite un token JWT valide et être propriétaire)
- * @header  Authorization: Bearer <token>
- */
-router.delete("/:id", authenticateToken, deleteProject);
-
-/**
- * @route   POST /projects/:id/contributors
- * @desc    Ajouter un contributeur à un projet
- * @access  Private (nécessite un token JWT valide et droits d'admin)
- * @header  Authorization: Bearer <token>
- * @body    { email: string, role?: 'ADMIN' | 'CONTRIBUTOR' }
- */
-router.post("/:id/contributors", authenticateToken, addContributor);
-
-/**
- * @route   DELETE /projects/:id/contributors/:userId
- * @desc    Retirer un contributeur d'un projet
- * @access  Private (nécessite un token JWT valide et droits d'admin)
- * @header  Authorization: Bearer <token>
- */
-router.delete(
-  "/:id/contributors/:userId",
+router.post(
+  '/',
   authenticateToken,
-  removeContributor
-);
-
-// Routes pour les tâches
-import {
-  createTask,
-  getTasks,
-  getTask,
-  updateTask,
-  deleteTask,
-} from "../controllers/taskController";
-
-router.post("/:id/tasks", authenticateToken, createTask);
-
-/**
- * @route   GET /projects/:id/tasks
- * @desc    Récupérer toutes les tâches d'un projet
- * @access  Private (nécessite un token JWT valide et accès au projet)
- * @header  Authorization: Bearer <token>
- */
-router.get("/:id/tasks", authenticateToken, getTasks);
-router.get("/:id/tasks/:taskId", authenticateToken, getTask);
-router.put("/:id/tasks/:taskId", authenticateToken, updateTask);
-router.delete("/:id/tasks/:taskId", authenticateToken, deleteTask);
-
-// Routes pour les commentaires
-import {
-  createComment,
-  getComments,
-  getComment,
-  updateComment,
-  deleteComment,
-} from "../controllers/commentController";
-
-router.post("/:id/tasks/:taskId/comments", authenticateToken, createComment);
-router.get("/:id/tasks/:taskId/comments", authenticateToken, getComments);
-router.get(
-  "/:id/tasks/:taskId/comments/:commentId",
-  authenticateToken,
-  getComment
-);
+  validateRequest({ body: createProjectSchema }, 'Données de création de projet invalides'),
+  observeProjectChange,
+  createProject
+)
+router.get('/', authenticateToken, getProjects)
+router.get('/:id', authenticateToken, validateRequest({ params: projectParamsSchema }), getProject)
 router.put(
-  "/:id/tasks/:taskId/comments/:commentId",
+  '/:id',
   authenticateToken,
-  updateComment
-);
+  validateRequest({ params: projectParamsSchema, body: updateProjectSchema }, 'Données de mise à jour de projet invalides'),
+  observeProjectChange,
+  updateProject
+)
 router.delete(
-  "/:id/tasks/:taskId/comments/:commentId",
+  '/:id',
   authenticateToken,
-  deleteComment
-);
+  validateRequest({ params: projectParamsSchema }),
+  observeProjectChange,
+  deleteProject
+)
 
-export default router;
+router.post(
+  '/:id/contributors',
+  authenticateToken,
+  validateRequest({ params: projectParamsSchema, body: addContributorSchema }),
+  observeProjectChange,
+  addContributor
+)
+router.delete(
+  '/:id/contributors/:userId',
+  authenticateToken,
+  validateRequest({ params: contributorParamsSchema }),
+  observeProjectChange,
+  removeContributor
+)
+
+router.post(
+  '/:id/tasks',
+  authenticateToken,
+  validateRequest({ params: projectParamsSchema, body: createTaskSchema }, 'Données de création de tâche invalides'),
+  observeProjectChange,
+  createTask
+)
+router.get(
+  '/:id/tasks',
+  authenticateToken,
+  validateRequest({ params: projectParamsSchema }),
+  getTasks
+)
+router.get(
+  '/:id/tasks/:taskId',
+  authenticateToken,
+  validateRequest({ params: taskParamsSchema }),
+  getTask
+)
+router.put(
+  '/:id/tasks/:taskId',
+  authenticateToken,
+  validateRequest({ params: taskParamsSchema, body: updateTaskSchema }, 'Données de mise à jour de tâche invalides'),
+  observeProjectChange,
+  updateTask
+)
+router.delete(
+  '/:id/tasks/:taskId',
+  authenticateToken,
+  validateRequest({ params: taskParamsSchema }),
+  observeProjectChange,
+  deleteTask
+)
+
+router.post(
+  '/:id/tasks/:taskId/comments',
+  authenticateToken,
+  validateRequest({ params: taskParamsSchema, body: commentSchema }, 'Données de création de commentaire invalides'),
+  observeProjectChange,
+  createComment
+)
+router.get(
+  '/:id/tasks/:taskId/comments',
+  authenticateToken,
+  validateRequest({ params: taskParamsSchema }),
+  getComments
+)
+router.get(
+  '/:id/tasks/:taskId/comments/:commentId',
+  authenticateToken,
+  validateRequest({ params: commentParamsSchema }),
+  getComment
+)
+router.put(
+  '/:id/tasks/:taskId/comments/:commentId',
+  authenticateToken,
+  validateRequest({ params: commentParamsSchema, body: commentSchema }, 'Données de mise à jour de commentaire invalides'),
+  observeProjectChange,
+  updateComment
+)
+router.delete(
+  '/:id/tasks/:taskId/comments/:commentId',
+  authenticateToken,
+  validateRequest({ params: commentParamsSchema }),
+  observeProjectChange,
+  deleteComment
+)
+
+export default router

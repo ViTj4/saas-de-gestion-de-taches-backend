@@ -8,12 +8,15 @@ import dotenv    from "dotenv";
   // Routes
 import authRoutes      from "./routes/authRoutes";
 import projectRoutes   from "./routes/projectRoutes";
+import { streamProjectEvents } from './controllers/project-events-controller'
 import dashboardRoutes from "./routes/dashboardRoutes";
 import { searchUsers } from "./controllers/projectController";
 
   // Middleware
 import { authenticateToken }      from "./middleware/auth";
+import { validateRequest }        from './middleware/validate-request'
 import { handleInvalidJson }      from './middleware/handle-invalid-json'
+import { searchUsersQuerySchema } from './validators/project-schemas'
 
   // Swagger
 import { specs } from "./config/swagger";
@@ -64,11 +67,11 @@ app.use(
   // Routes
 app.use("/auth", authRoutes);
 app.use("/projects", projectRoutes);
+app.get('/events/projects', authenticateToken, streamProjectEvents)
 app.use("/dashboard", dashboardRoutes);
 
   // Route pour la recherche d'utilisateurs
-
-app.get('/users/search', authenticateToken, searchUsers)
+app.get('/users/search', authenticateToken, validateRequest({ query: searchUsersQuerySchema }), searchUsers)
 
   // Route de santé
 app.get("/health", (req, res) => {
