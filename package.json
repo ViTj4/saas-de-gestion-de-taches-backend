@@ -11,7 +11,7 @@
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
     "seed": "ts-node scripts/seed.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm run build && tsc --project tsconfig.tests.json && jest --runInBand --coverage --verbose"
   },
   "keywords": [
     "nodejs",
