@@ -2,7 +2,16 @@
 
 API REST de gestion de projets collaboratifs : comptes, projets, contributeurs, tâches, commentaires et tableau de bord. Le backend utilise Express, TypeScript (cible ES2020), Prisma 6 et MongoDB. Le frontend Next.js se lance depuis son propre dépôt.
 
-Le dépôt GitHub de diffusion du backend sera ajouté après finalisation de la livraison. En attendant, utiliser le dossier ou l'archive backend remis avec le projet. Ce guide décrit cette version livrée. Utiliser les versions correspondantes du frontend et du backend ; le dépôt d'origine OpenClassrooms ne suffit pas à garantir la présence des ajouts de cette livraison.
+Dépôt de cette version modifiée : [ViTj4/saas-de-gestion-de-taches-backend](https://github.com/ViTj4/saas-de-gestion-de-taches-backend).
+
+Pour récupérer les sources :
+
+```sh
+git clone https://github.com/ViTj4/saas-de-gestion-de-taches-backend.git
+cd saas-de-gestion-de-taches-backend
+```
+
+Utiliser la version du backend correspondant au frontend livré. Le dépôt OpenClassrooms d’origine est conservé comme historique de départ ; il ne remplace pas cette version modifiée.
 
 ## Parcours de démarrage
 
